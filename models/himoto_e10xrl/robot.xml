@@ -1,0 +1,241 @@
+<mujoco model="himoto_e10xrl">
+  <compiler angle="radian" autolimits="true" inertiafromgeom="false" meshdir="assets"/>
+  <option timestep=".001" integrator="implicitfast" cone="elliptic" iterations="80"/>
+  <default>
+    <site size=".002" rgba="0 0 0 0"/>
+    <default class="detail"><geom contype="0" conaffinity="0" group="2"/></default>
+    <default class="suspension"><joint type="slide" axis="0 0 1" range="-.018 .022" stiffness="850" damping="6" armature=".001"/></default>
+    <default class="axle"><joint type="hinge" axis="0 1 0" damping=".00008" armature=".00001"/></default>
+    <default class="steer"><joint type="hinge" axis="0 0 1" range="-.65 .65" damping=".012" armature=".00004"/></default>
+    <default class="contact_tire">
+      <geom type="cylinder" size=".045 .021" euler="1.570796 0 0" rgba="0 0 0 0" group="3"
+            friction=".95 .005 .0001" solref=".008 1" solimp=".90 .95 .001"/>
+    </default>
+  </default>
+  <asset>
+    <mesh name="plate" file="deck.obj"/>
+    <mesh name="tread" file="tire.obj"/>
+    <mesh name="rim_lip" file="rim.obj"/>
+    <material name="graphite" rgba=".115 .14 .16 1" specular=".36"/>
+    <material name="rubber" rgba=".080 .085 .089 1" specular=".12"/>
+    <material name="alloy" rgba=".66 .72 .74 1" specular=".75" shininess=".65"/>
+    <material name="teal" rgba=".045 .47 .50 1" specular=".62"/>
+    <material name="amber" rgba=".98 .44 .065 1" specular=".45"/>
+    <material name="pack" rgba=".22 .27 .30 1"/>
+  </asset>
+  <worldbody>
+    <body name="chassis" pos="0 0 .09">
+      <freejoint name="root"/>
+      <inertial pos="-.010 0 -.012" mass="1.17" diaginertia=".0040 .016 .018"/>
+      <!-- The narrow spine clears the tires throughout their steering travel. -->
+      <geom name="undertray" type="box" size=".194 .044 .004" pos="0 0 -.042" material="graphite"/>
+      <geom name="battery_deck" type="box" size=".080 .076 .004" pos="0 0 -.042" material="graphite"/>
+      <geom name="front_bumper" type="capsule" size=".012" fromto=".218 -.065 -.030 .218 .065 -.030" material="rubber"/>
+      <geom name="rear_bumper" type="capsule" size=".010" fromto="-.220 -.052 -.030 -.220 .052 -.030" material="rubber"/>
+      <site name="imu" pos="0 0 .01"/>
+      <site name="marker_front" pos=".18 0 .025"/>
+      <site name="marker_rear" pos="-.17 0 .025"/>
+      <camera name="onboard" pos=".105 0 .045" xyaxes="0 -1 0 .12 0 1" fovy="78"/>
+
+      <body name="equipment" childclass="detail">
+        <geom type="mesh" mesh="plate" material="graphite" pos="0 0 .0004"/>
+        <geom type="capsule" fromto="-.14 0 -.014 .14 0 -.014" size=".004" material="alloy"/>
+        <geom name="battery" type="box" pos="-.006 .044 -.018" size=".067 .020 .018" material="pack"/>
+        <geom type="box" pos="-.041 .044 -.016" size=".006 .021 .0188" material="graphite"/>
+        <geom type="box" pos=".032 .044 -.016" size=".006 .021 .0188" material="graphite"/>
+        <geom type="box" pos="-.006 .044 .0006" size=".018 .002 .0006" material="amber"/>
+        <geom name="motor" type="cylinder" fromto="-.091 -.043 -.016 -.041 -.043 -.016" size=".018" material="teal"/>
+        <replicate count="6" offset=".007 0 0">
+          <geom type="cylinder" euler="0 1.570796 0" size=".019 .0015" pos="-.085 -.043 -.016" material="graphite"/>
+        </replicate>
+        <geom name="esc" type="box" pos="-.009 -.043 -.023" size=".018 .017 .013" material="teal"/>
+        <replicate count="6" offset=".006 0 0">
+          <geom type="box" size=".0015 .015 .0035" pos="-.024 -.043 -.008" material="alloy"/>
+        </replicate>
+        <geom name="servo" type="box" pos=".063 -.034 -.019" size=".022 .011 .017" material="graphite"/>
+        <geom type="capsule" fromto=".063 -.036 .001 .080 -.018 .001" size=".0035" material="alloy"/>
+        <geom type="capsule" fromto="-.041 -.043 -.010 -.027 -.048 .002" size=".0021" material="amber"/>
+        <geom type="capsule" fromto="-.027 -.048 .002 -.016 -.054 -.006" size=".0021" material="amber"/>
+        <geom type="capsule" fromto=".054 .036 -.005 .041 .010 -.010" size=".0026" material="amber"/>
+        <geom type="capsule" fromto=".041 .010 -.010 .009 -.031 -.012" size=".0026" material="amber"/>
+        <replicate count="2" offset=".288 0 0">
+          <geom type="box" pos="-.144 0 -.018" size=".020 .017 .020" material="graphite"/>
+          <geom type="capsule" fromto="-.144 -.030 .025 -.144 .030 .025" size=".0055" material="teal"/>
+          <geom type="capsule" fromto="-.144 -.029 .024 -.144 -.009 -.022" size=".006" material="graphite"/>
+          <geom type="capsule" fromto="-.144 .029 .024 -.144 .009 -.022" size=".006" material="graphite"/>
+        </replicate>
+        <geom type="capsule" fromto=".184 -.026 -.040 .218 -.044 -.030" size=".006" material="graphite"/>
+        <geom type="capsule" fromto=".184 .026 -.040 .218 .044 -.030" size=".006" material="graphite"/>
+        <geom type="capsule" fromto="-.184 -.026 -.040 -.220 -.036 -.030" size=".006" material="graphite"/>
+        <geom type="capsule" fromto="-.184 .026 -.040 -.220 .036 -.030" size=".006" material="graphite"/>
+      </body>
+
+      <site name="arm_a_fl" pos="0.12 0.03 -0.033"/>
+      <site name="arm_b_fl" pos="0.168 0.03 -0.033"/>
+      <site name="shock_top_fl" pos="0.144 0.029 0.025"/>
+      <body name="damper_fl" pos="0.144 0.029 0.025" zaxis="0 0.052 -0.056" childclass="detail">
+        <geom type="cylinder" size=".007 .017" pos="0 0 .022" material="teal"/>
+        <replicate count="7" offset="0 0 .004">
+          <geom type="cylinder" size=".0083 .0011" pos="0 0 .009" material="alloy"/>
+        </replicate>
+      </body>
+      <site name="arm_a_fr" pos="0.12 -0.03 -0.033"/>
+      <site name="arm_b_fr" pos="0.168 -0.03 -0.033"/>
+      <site name="shock_top_fr" pos="0.144 -0.029 0.025"/>
+      <body name="damper_fr" pos="0.144 -0.029 0.025" zaxis="0 -0.052 -0.056" childclass="detail">
+        <geom type="cylinder" size=".007 .017" pos="0 0 .022" material="teal"/>
+        <replicate count="7" offset="0 0 .004">
+          <geom type="cylinder" size=".0083 .0011" pos="0 0 .009" material="alloy"/>
+        </replicate>
+      </body>
+      <site name="arm_a_rl" pos="-0.168 0.03 -0.033"/>
+      <site name="arm_b_rl" pos="-0.12 0.03 -0.033"/>
+      <site name="shock_top_rl" pos="-0.144 0.029 0.025"/>
+      <body name="damper_rl" pos="-0.144 0.029 0.025" zaxis="0 0.052 -0.056" childclass="detail">
+        <geom type="cylinder" size=".007 .017" pos="0 0 .022" material="teal"/>
+        <replicate count="7" offset="0 0 .004">
+          <geom type="cylinder" size=".0083 .0011" pos="0 0 .009" material="alloy"/>
+        </replicate>
+      </body>
+      <site name="arm_a_rr" pos="-0.168 -0.03 -0.033"/>
+      <site name="arm_b_rr" pos="-0.12 -0.03 -0.033"/>
+      <site name="shock_top_rr" pos="-0.144 -0.029 0.025"/>
+      <body name="damper_rr" pos="-0.144 -0.029 0.025" zaxis="0 -0.052 -0.056" childclass="detail">
+        <geom type="cylinder" size=".007 .017" pos="0 0 .022" material="teal"/>
+        <replicate count="7" offset="0 0 .004">
+          <geom type="cylinder" size=".0083 .0011" pos="0 0 .009" material="alloy"/>
+        </replicate>
+      </body>
+      <body name="suspension_fl" pos="0.144 0.109 -0.04">
+        <inertial pos="0 0 0" mass=".020" diaginertia=".000008 .000008 .000008"/>
+        <joint name="travel_fl" class="suspension"/>
+        <site name="arm_outer_fl" pos="0 -0.012 -.004"/>
+        <site name="shock_lower_fl" pos="0 -0.026 .004"/>
+        <body name="knuckle_fl">
+          <inertial pos="0 0 0" mass=".015" diaginertia=".000004 .000004 .000004"/>
+          <joint name="steer_fl" class="steer"/>
+          <body name="wheel_fl">
+            <inertial pos="0 0 0" mass=".055" diaginertia=".000038 .000060 .000038"/>
+            <joint name="spin_fl" class="axle"/>
+            <geom name="tire_fl" class="contact_tire"/>
+            <geom class="detail" type="mesh" mesh="tread" material="rubber"/>
+            <geom class="detail" type="mesh" mesh="rim_lip" material="alloy"/>
+            <geom class="detail" type="cylinder" size=".0305 .0178" euler="1.570796 0 0" material="graphite"/>
+            <body pos="0 0.0183 0" childclass="detail">
+              <replicate count="6" euler="0 1.047198 0">
+                <geom type="capsule" fromto=".005 0 0 .027 0 .006" size=".0025" material="alloy"/>
+              </replicate>
+              <geom type="cylinder" size=".007 .0014" euler="1.570796 0 0" material="amber"/>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="suspension_fr" pos="0.144 -0.109 -0.04">
+        <inertial pos="0 0 0" mass=".020" diaginertia=".000008 .000008 .000008"/>
+        <joint name="travel_fr" class="suspension"/>
+        <site name="arm_outer_fr" pos="0 0.012 -.004"/>
+        <site name="shock_lower_fr" pos="0 0.026 .004"/>
+        <body name="knuckle_fr">
+          <inertial pos="0 0 0" mass=".015" diaginertia=".000004 .000004 .000004"/>
+          <joint name="steer_fr" class="steer"/>
+          <body name="wheel_fr">
+            <inertial pos="0 0 0" mass=".055" diaginertia=".000038 .000060 .000038"/>
+            <joint name="spin_fr" class="axle"/>
+            <geom name="tire_fr" class="contact_tire"/>
+            <geom class="detail" type="mesh" mesh="tread" material="rubber"/>
+            <geom class="detail" type="mesh" mesh="rim_lip" material="alloy"/>
+            <geom class="detail" type="cylinder" size=".0305 .0178" euler="1.570796 0 0" material="graphite"/>
+            <body pos="0 -0.0183 0" childclass="detail">
+              <replicate count="6" euler="0 1.047198 0">
+                <geom type="capsule" fromto=".005 0 0 .027 0 .006" size=".0025" material="alloy"/>
+              </replicate>
+              <geom type="cylinder" size=".007 .0014" euler="1.570796 0 0" material="amber"/>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="suspension_rl" pos="-0.144 0.109 -0.04">
+        <inertial pos="0 0 0" mass=".020" diaginertia=".000008 .000008 .000008"/>
+        <joint name="travel_rl" class="suspension"/>
+        <site name="arm_outer_rl" pos="0 -0.012 -.004"/>
+        <site name="shock_lower_rl" pos="0 -0.026 .004"/>
+        <body name="wheel_rl">
+          <inertial pos="0 0 0" mass=".055" diaginertia=".000038 .000060 .000038"/>
+          <joint name="spin_rl" class="axle"/>
+          <geom name="tire_rl" class="contact_tire"/>
+          <geom class="detail" type="mesh" mesh="tread" material="rubber"/>
+          <geom class="detail" type="mesh" mesh="rim_lip" material="alloy"/>
+          <geom class="detail" type="cylinder" size=".0305 .0178" euler="1.570796 0 0" material="graphite"/>
+          <body pos="0 0.0183 0" childclass="detail">
+            <replicate count="6" euler="0 1.047198 0">
+              <geom type="capsule" fromto=".005 0 0 .027 0 .006" size=".0025" material="alloy"/>
+            </replicate>
+            <geom type="cylinder" size=".007 .0014" euler="1.570796 0 0" material="amber"/>
+          </body>
+        </body>
+      </body>
+      <body name="suspension_rr" pos="-0.144 -0.109 -0.04">
+        <inertial pos="0 0 0" mass=".020" diaginertia=".000008 .000008 .000008"/>
+        <joint name="travel_rr" class="suspension"/>
+        <site name="arm_outer_rr" pos="0 0.012 -.004"/>
+        <site name="shock_lower_rr" pos="0 0.026 .004"/>
+        <body name="wheel_rr">
+          <inertial pos="0 0 0" mass=".055" diaginertia=".000038 .000060 .000038"/>
+          <joint name="spin_rr" class="axle"/>
+          <geom name="tire_rr" class="contact_tire"/>
+          <geom class="detail" type="mesh" mesh="tread" material="rubber"/>
+          <geom class="detail" type="mesh" mesh="rim_lip" material="alloy"/>
+          <geom class="detail" type="cylinder" size=".0305 .0178" euler="1.570796 0 0" material="graphite"/>
+          <body pos="0 -0.0183 0" childclass="detail">
+            <replicate count="6" euler="0 1.047198 0">
+              <geom type="capsule" fromto=".005 0 0 .027 0 .006" size=".0025" material="alloy"/>
+            </replicate>
+            <geom type="cylinder" size=".007 .0014" euler="1.570796 0 0" material="amber"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <!-- Visual suspension links follow the moving carriers. Spring forces come from the slide joints. -->
+  <tendon>
+    <spatial width=".0045" material="graphite"><site site="arm_a_fl"/><site site="arm_outer_fl"/></spatial>
+    <spatial width=".0045" material="graphite"><site site="arm_b_fl"/><site site="arm_outer_fl"/></spatial>
+    <spatial width=".003" material="alloy"><site site="shock_top_fl"/><site site="shock_lower_fl"/></spatial>
+    <spatial width=".0045" material="graphite"><site site="arm_a_fr"/><site site="arm_outer_fr"/></spatial>
+    <spatial width=".0045" material="graphite"><site site="arm_b_fr"/><site site="arm_outer_fr"/></spatial>
+    <spatial width=".003" material="alloy"><site site="shock_top_fr"/><site site="shock_lower_fr"/></spatial>
+    <spatial width=".0045" material="graphite"><site site="arm_a_rl"/><site site="arm_outer_rl"/></spatial>
+    <spatial width=".0045" material="graphite"><site site="arm_b_rl"/><site site="arm_outer_rl"/></spatial>
+    <spatial width=".003" material="alloy"><site site="shock_top_rl"/><site site="shock_lower_rl"/></spatial>
+    <spatial width=".0045" material="graphite"><site site="arm_a_rr"/><site site="arm_outer_rr"/></spatial>
+    <spatial width=".0045" material="graphite"><site site="arm_b_rr"/><site site="arm_outer_rr"/></spatial>
+    <spatial width=".003" material="alloy"><site site="shock_top_rr"/><site site="shock_lower_rr"/></spatial>
+  </tendon>
+  <actuator>
+    <position name="steering_fl" joint="steer_fl" kp="2.5" kv=".035" ctrlrange="-.65 .65" forcerange="-.55 .55" />
+    <motor name="drive_fl" joint="spin_fl" gear="1" ctrlrange="-.18 .18" forcerange="-.18 .18" />
+    <position name="steering_fr" joint="steer_fr" kp="2.5" kv=".035" ctrlrange="-.65 .65" forcerange="-.55 .55" />
+    <motor name="drive_fr" joint="spin_fr" gear="1" ctrlrange="-.18 .18" forcerange="-.18 .18" />
+    <motor name="drive_rl" joint="spin_rl" gear="1" ctrlrange="-.18 .18" forcerange="-.18 .18" />
+    <motor name="drive_rr" joint="spin_rr" gear="1" ctrlrange="-.18 .18" forcerange="-.18 .18" />
+  </actuator>
+  <sensor>
+    <jointpos name="steering_angle_fl" joint="steer_fl" />
+    <jointvel name="wheel_speed_fl" joint="spin_fl" />
+    <jointpos name="suspension_travel_fl" joint="travel_fl" />
+    <jointpos name="steering_angle_fr" joint="steer_fr" />
+    <jointvel name="wheel_speed_fr" joint="spin_fr" />
+    <jointpos name="suspension_travel_fr" joint="travel_fr" />
+    <jointvel name="wheel_speed_rl" joint="spin_rl" />
+    <jointpos name="suspension_travel_rl" joint="travel_rl" />
+    <jointvel name="wheel_speed_rr" joint="spin_rr" />
+    <jointpos name="suspension_travel_rr" joint="travel_rr" />
+    <accelerometer name="imu_acceleration" site="imu" />
+    <gyro name="imu_angular_velocity" site="imu" />
+    <velocimeter name="imu_velocity" site="imu" />
+    <framepos name="truth_position" objtype="body" objname="chassis" />
+    <framequat name="truth_orientation" objtype="body" objname="chassis" />
+    <framelinvel name="truth_linear_velocity" objtype="body" objname="chassis" />
+    <frameangvel name="truth_angular_velocity" objtype="body" objname="chassis" />
+  </sensor>
+</mujoco>
