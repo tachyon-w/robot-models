@@ -1,0 +1,19 @@
+[project]
+name = "robot-models"
+version = "0.1.0"
+description = "MuJoCo robot models and simulation tests"
+readme = "README.md"
+authors = [
+    { name = "Kenya", email = "master2305434@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "glfw>=2.7",
+    "mujoco==3.3.7",
+    "numpy>=2.5.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
