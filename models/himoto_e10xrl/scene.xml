@@ -1,0 +1,43 @@
+<mujoco model="himoto_club_circuit">
+  <include file="robot.xml"/>
+  <statistic center="0 1.35 .05" extent="4.3"/>
+  <visual>
+    <global azimuth="100" elevation="-62" offwidth="1280" offheight="800"/>
+    <map znear=".002" shadowclip="1.5"/>
+    <quality shadowsize="4096"/>
+    <headlight ambient=".38 .38 .38" diffuse=".35 .35 .35" specular=".18 .18 .18"/>
+  </visual>
+  <asset>
+    <texture name="daylight" type="skybox" builtin="gradient" rgb1=".40 .55 .63" rgb2=".84 .86 .81" width="128" height="768"/>
+    <texture name="road_paint" type="2d" file="assets/circuit.png"/>
+    <material name="circuit" texture="road_paint" specular=".06" shininess=".06"/>
+    <material name="verge" rgba=".35 .44 .40 1" specular=".05"/>
+    <!-- Explicit UVs keep the 10 x 6.25 m track plan at a fixed scale. -->
+    <mesh name="track_surface"
+          vertex="-5 -3.125 0  5 -3.125 0  5 3.125 0  -5 3.125 0  0 0 -.012"
+          texcoord="0 1  1 1  1 0  0 0  .5 .5"
+          face="0 1 2  0 2 3  1 0 4  2 1 4  3 2 4  0 3 4"/>
+  </asset>
+  <worldbody>
+    <light name="sun" pos="-2 -3 5" dir=".30 .40 -.86" directional="true" diffuse=".85 .82 .76"/>
+    <geom name="ground" type="plane" size="25 25 .1" material="verge" friction=".95 .005 .0001"/>
+    <geom name="circuit_paint" pos="0 1.35 .0005" type="mesh" mesh="track_surface" material="circuit" contype="0" conaffinity="0"/>
+    <camera name="external_top" pos="0 1.35 7.5" xyaxes="1 0 0 0 1 0" fovy="49"/>
+    <camera name="external_side" pos="0 -4.1 3.6" xyaxes="1 0 0 0 .56 .83" fovy="55"/>
+    <camera name="inspection" pos=".49 -.64 .41" xyaxes=".79 .61 0 -.24 .31 .92" fovy="35"/>
+    <replicate count="3" offset="1.70 0 0">
+      <body pos="-1.7 .72 0">
+        <geom type="box" size=".042 .042 .006" material="rubber"/>
+        <geom type="cylinder" size=".025 .038" pos="0 0 .044" material="amber"/>
+        <geom type="cylinder" size=".0255 .008" pos="0 0 .060" material="alloy"/>
+      </body>
+    </replicate>
+    <replicate count="3" offset="1.70 0 0">
+      <body pos="-1.7 1.98 0">
+        <geom type="box" size=".042 .042 .006" material="rubber"/>
+        <geom type="cylinder" size=".025 .038" pos="0 0 .044" material="amber"/>
+        <geom type="cylinder" size=".0255 .008" pos="0 0 .060" material="alloy"/>
+      </body>
+    </replicate>
+  </worldbody>
+</mujoco>
